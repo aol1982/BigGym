@@ -14,9 +14,7 @@ RUN mkdir -p out && \
     javac -cp ".:lib/*" -d out @sources.txt && \
     cp -r src/imgs out/ 2>/dev/null || true
 
-# Arrancar pantalla virtual, servidor VNC, cliente web noVNC en puerto 8080 y la app Java
-CMD sh -c "Xvfb :99 -screen 0 1280x800x24 & \
-    fluxbox -display :99 & \
-    x11vnc -display :99 -nopw -forever -shared & \
-    websockify --web=/usr/share/novnc/ 8080 localhost:5900 & \
-    java -cp 'out:lib/*' biggym.BigGym"
+EXPOSE 8881
+
+# Arrancar pantalla virtual, servidor VNC, cliente web noVNC en puerto 8881 y la app Java
+CMD ["sh", "-c", "Xvfb :99 -screen 0 1280x800x24 & sleep 2 && fluxbox -display :99 & sleep 1 && x11vnc -display :99 -nopw -forever -shared & websockify --web=/usr/share/novnc/ 8881 localhost:5900 & DISPLAY=:99 java -cp 'out:lib/*' biggym.BigGym"]
