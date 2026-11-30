@@ -3,7 +3,10 @@ FROM eclipse-temurin:17-jdk-jammy
 # Instalar entorno gráfico ligero, VNC y noVNC para ver la app Swing en el navegador
 RUN apt-get update && apt-get install -y \
     xvfb x11vnc fluxbox novnc websockify \
-    && rm -rf /var/lib/apt/lists/*&& rm -rf /var/lib/apt/lists/* rm -rf /var/lib/apt/lists/* && printf "<meta http-equiv=\"refresh\" content=\"0; url=vnc.html?autoconnect=true&resize=scale\">" > /usr/share/novnc/index.html
+    && rm -rf /var/lib/apt/lists/*
+
+# Redireccionar la raíz / directamente a vnc.html con autoconexión
+RUN printf '<meta http-equiv="refresh" content="0; url=vnc.html?autoconnect=true&resize=scale">' > /usr/share/novnc/index.html
 
 WORKDIR /app
 COPY . /app
