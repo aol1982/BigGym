@@ -16,7 +16,7 @@ public class Conexion {
     private static final String USUARIO =
             System.getenv().getOrDefault("BIGGYM_DB_USER", "sa");
     private static final String CONTRASENA =
-            System.getenv().getOrDefault("BIGGYM_DB_PASSWORD", "");
+            System.getenv().getOrDefault("BIGGYM_DB_PASSWORD", "Samh2011*");
 
     private static final String URL =
             "jdbc:sqlserver://" + SERVIDOR + ":" + PUERTO
