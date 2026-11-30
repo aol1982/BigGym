@@ -1,24 +1,9 @@
-# Java build output
-/build/
-/out/
-/dist/
-/target/
-*.class
-*.log
-
-# Local IDE configuration
-/.idea/
-/.vscode/
-*.iml
-/nbproject/private/
-
-# Local credentials and operating-system files
-.env
-.env.*
 .DS_Store
-
-# Local database dump, seed data, and project archive
-*.bak
-/BigGym.zip
-/script.sql
-/src/imgs/Fotos/FOTO*.jpg
+.env
+target/
+build/
+__pycache__/
+venv/
+node_modules/
+.idea/
+.vscode/
