@@ -8,7 +8,7 @@ import java.sql.SQLException;
 public class Conexion {
 
     private static final String SERVIDOR =
-            System.getenv().getOrDefault("BIGGYM_DB_SERVER", "192.168.50.14");
+            System.getenv().getOrDefault("BIGGYM_DB_SERVER", "localhost");
     private static final String PUERTO =
             System.getenv().getOrDefault("BIGGYM_DB_PORT", "1433");
     private static final String BASE_DATOS =
@@ -16,7 +16,7 @@ public class Conexion {
     private static final String USUARIO =
             System.getenv().getOrDefault("BIGGYM_DB_USER", "sa");
     private static final String CONTRASENA =
-            System.getenv().getOrDefault("BIGGYM_DB_PASSWORD", "Samh2011*");
+            System.getenv().getOrDefault("BIGGYM_DB_PASSWORD", "");
 
     private static final String URL =
             "jdbc:sqlserver://" + SERVIDOR + ":" + PUERTO
