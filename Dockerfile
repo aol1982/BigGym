@@ -35,6 +35,10 @@ RUN fc-cache -f
 COPY docker/start.sh docker/al-desconectar.sh /usr/local/bin/
 COPY docker/fluxbox/ /root/.fluxbox/
 COPY docker/index.html /usr/share/novnc/index.html
+# Carpeta donde la app deja los PDF de reportes para que el navegador los descargue.
+# El index.html vacío evita que se pueda listar su contenido.
+ENV BIGGYM_DESCARGAS_DIR=/usr/share/novnc/descargas
+RUN mkdir -p /usr/share/novnc/descargas && : > /usr/share/novnc/descargas/index.html
 RUN chmod +x /usr/local/bin/start.sh /usr/local/bin/al-desconectar.sh
 
 EXPOSE 8881

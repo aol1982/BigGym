@@ -34,6 +34,32 @@
     });
   }
   conectar();
+
+  // Reportes PDF: la app deja un aviso en descargas/ultimo.json y aquí se descarga.
+  let ultimoTs = null;
+  async function revisarDescargas() {
+    try {
+      const r = await fetch('descargas/ultimo.json', { cache: 'no-store' });
+      if (r.ok) {
+        const d = await r.json();
+        if (ultimoTs === null) {
+          ultimoTs = d.ts;            // aviso anterior a abrir la página: se ignora
+        } else if (d.ts > ultimoTs) {
+          ultimoTs = d.ts;
+          const a = document.createElement('a');
+          a.href = 'descargas/' + encodeURIComponent(d.archivo);
+          a.download = d.nombre;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+        }
+      } else if (ultimoTs === null) {
+        ultimoTs = 0;
+      }
+    } catch (e) { /* sin conexión momentánea: se reintenta */ }
+    setTimeout(revisarDescargas, 2000);
+  }
+  revisarDescargas();
 </script>
 </body>
 </html>

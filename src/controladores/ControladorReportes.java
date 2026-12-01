@@ -3,11 +3,19 @@ package controladores;
 import Modelo.GeneradorReportes;
 import Modelo.GeneradorReportes.TipoReporte;
 import Vistas.ReportesPanel;
+import java.awt.Component;
+import java.awt.Container;
 import java.awt.Cursor;
 import java.awt.Desktop;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.io.File;
+import java.io.IOException;
+import java.lang.reflect.Field;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.sql.Timestamp;
 import java.time.LocalDate;
 import java.time.ZoneId;
@@ -15,15 +23,18 @@ import java.time.format.DateTimeFormatter;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.UUID;
 import java.util.concurrent.ExecutionException;
 import javax.swing.JButton;
 import javax.swing.JFileChooser;
 import javax.swing.JOptionPane;
 import javax.swing.SwingUtilities;
 import javax.swing.SwingWorker;
+import javax.swing.Timer;
 import javax.swing.filechooser.FileNameExtensionFilter;
 import net.sf.jasperreports.engine.JasperPrint;
 import net.sf.jasperreports.swing.JRViewer;
+import net.sf.jasperreports.swing.JRViewerToolbar;
 
 public class ControladorReportes implements ActionListener {
 
@@ -134,6 +145,9 @@ public class ControladorReportes implements ActionListener {
                 try {
                     ultimoReporte = get();
                     JRViewer visor = new JRViewer(ultimoReporte, GeneradorReportes.LOCALE);
+                    if (modoWeb()) {
+                        ocultarGuardarEImprimir(visor);
+                    }
                     vista.mostrarContenido(visor);
                     // Ajustar al ancho cuando el visor ya tiene tamaño
                     SwingUtilities.invokeLater(visor::setFitWidthZoomRatio);
@@ -155,6 +169,11 @@ public class ControladorReportes implements ActionListener {
             JOptionPane.showMessageDialog(vista,
                     "Primero genera un reporte para poder exportarlo.",
                     "Reportes", JOptionPane.INFORMATION_MESSAGE);
+            return;
+        }
+
+        if (modoWeb()) {
+            exportarPdfWeb();
             return;
         }
 
@@ -193,6 +212,99 @@ public class ControladorReportes implements ActionListener {
             JOptionPane.showMessageDialog(vista,
                     "NO SE PUDO EXPORTAR EL REPORTE\n" + ex.getMessage(),
                     "Reportes", JOptionPane.ERROR_MESSAGE);
+        }
+    }
+
+    // ------------------------------------------------------------------
+    // Versión web (Docker + navegador): el PDF se entrega al navegador.
+    // Se activa cuando existe la variable de entorno BIGGYM_DESCARGAS_DIR.
+    // ------------------------------------------------------------------
+
+    /** Segundos que el PDF queda disponible en el servidor antes de borrarse. */
+    private static final int SEGUNDOS_DESCARGA = 60;
+
+    private static String carpetaDescargas() {
+        return System.getenv("BIGGYM_DESCARGAS_DIR");
+    }
+
+    private static boolean modoWeb() {
+        String carpeta = carpetaDescargas();
+        return carpeta != null && !carpeta.isBlank();
+    }
+
+    /**
+     * Guarda el PDF con un nombre aleatorio en la carpeta publicada por el
+     * servidor web y deja un aviso (ultimo.json) que la página del navegador
+     * detecta para iniciar la descarga. El archivo se borra al minuto.
+     */
+    private void exportarPdfWeb() {
+        String nombre = ultimoReporte.getName().replace("rpt", "Reporte_")
+                + "_" + LocalDate.now() + ".pdf";
+        String archivo = UUID.randomUUID() + ".pdf";
+        File carpeta = new File(carpetaDescargas());
+        File pdf = new File(carpeta, archivo);
+        Path aviso = carpeta.toPath().resolve("ultimo.json");
+
+        try {
+            Files.createDirectories(carpeta.toPath());
+            generador.exportarPdf(ultimoReporte, pdf);
+
+            String json = "{\"archivo\":\"" + archivo + "\",\"nombre\":\""
+                    + nombre.replace("\"", "") + "\",\"ts\":" + System.currentTimeMillis() + "}";
+            Path temporal = carpeta.toPath().resolve(".ultimo.json.tmp");
+            Files.writeString(temporal, json, StandardCharsets.UTF_8);
+            Files.move(temporal, aviso, StandardCopyOption.REPLACE_EXISTING,
+                    StandardCopyOption.ATOMIC_MOVE);
+
+            Timer limpieza = new Timer(SEGUNDOS_DESCARGA * 1000, ev -> {
+                pdf.delete();
+                try {
+                    if (Files.exists(aviso)
+                            && Files.readString(aviso, StandardCharsets.UTF_8).contains(archivo)) {
+                        Files.delete(aviso);
+                    }
+                } catch (IOException ignorada) {
+                    // Si no se puede borrar el aviso, el siguiente reporte lo reemplaza.
+                }
+            });
+            limpieza.setRepeats(false);
+            limpieza.start();
+
+            JOptionPane.showMessageDialog(vista,
+                    "El reporte se está descargando en tu navegador:\n" + nombre
+                    + "\n\nSi no aparece, revisa la carpeta de descargas del navegador.",
+                    "Reportes", JOptionPane.INFORMATION_MESSAGE);
+        } catch (Exception ex) {
+            pdf.delete();
+            JOptionPane.showMessageDialog(vista,
+                    "NO SE PUDO EXPORTAR EL REPORTE\n" + ex.getMessage(),
+                    "Reportes", JOptionPane.ERROR_MESSAGE);
+        }
+    }
+
+    /**
+     * En el servidor, "Guardar" e "Imprimir" del visor actuarían sobre la
+     * máquina del servidor, no la del usuario; se ocultan y se usa
+     * "Exportar PDF", que descarga el archivo en el navegador.
+     */
+    private static void ocultarGuardarEImprimir(Container contenedor) {
+        for (Component c : contenedor.getComponents()) {
+            if (c instanceof JRViewerToolbar) {
+                for (String campo : new String[]{"btnSave", "btnPrint"}) {
+                    try {
+                        Field f = JRViewerToolbar.class.getDeclaredField(campo);
+                        f.setAccessible(true);
+                        Object boton = f.get(c);
+                        if (boton instanceof Component) {
+                            ((Component) boton).setVisible(false);
+                        }
+                    } catch (ReflectiveOperationException | RuntimeException ignorada) {
+                        // Si cambia la versión de JasperReports, el visor sigue funcionando.
+                    }
+                }
+            } else if (c instanceof Container) {
+                ocultarGuardarEImprimir((Container) c);
+            }
         }
     }
 
