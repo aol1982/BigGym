@@ -14,6 +14,7 @@ import Modelo.ConsultasInventario;
 import Modelo.ConsultasProveedores;
 import Modelo.ConsultasCategorias;
 import Modelo.ConsultasVentas;
+import Modelo.GeneradorReportes;
 
 import Vistas.RutinaFormDialog;
 import Vistas.EjercicioRutinaDialog;
@@ -31,6 +32,7 @@ import Vistas.MembresiasPanel;
 import Vistas.MenbresiasPanelClientes1;
 import Vistas.Principal;
 import Vistas.PrincipalCliente;
+import Vistas.ReportesPanel;
 import Vistas.RutinasPanel;
 import Vistas.RutinasPanelClientes;
 import Vistas.UsuariosPanel;
@@ -46,6 +48,7 @@ import controladores.ControladorPrincipal;
 import controladores.ControladorUsuarios;
 import controladores.ControladorVentas;
 import controladores.ControladorCaja;
+import controladores.ControladorReportes;
 import controladores.ControladorInterfazCliente;
 import controladores.ControladorMembresiasClientes;
 import controladores.ControladorRutinasClientes;
@@ -76,6 +79,7 @@ public class BigGym {
             InventarioPanel inventario = new InventarioPanel();
             VentasPanel ventas = new VentasPanel();
             CajaPanel caja = new CajaPanel();
+            ReportesPanel reportes = new ReportesPanel();
             UsuariosPanel usuarios = new UsuariosPanel();
 
             // Controlado Cliente
@@ -135,6 +139,9 @@ public class BigGym {
             // Controlado de caja
             controladorCaja = new ControladorCaja(caja);
 
+            // Controlador de reportes (JasperReports)
+            new ControladorReportes(reportes, new GeneradorReportes());
+
             // Controlado de usuarios
             ControladorUsuarios controladorUsuarios = new ControladorUsuarios(usuarios);
 
@@ -149,6 +156,7 @@ public class BigGym {
                             inventario,
                             ventas,
                             caja,
+                            reportes,
                             usuarios,
                             controladorClientes::recargarClientes,
                             controladorMembresias::recargarMembresias
@@ -250,6 +258,7 @@ public class BigGym {
                 pri.btnInventario.setEnabled(true);
                 pri.btnVentas.setEnabled(true);
                 pri.btnCaja.setEnabled(true);
+                pri.btnReportes.setEnabled(true);
                 pri.btnUsuarios.setEnabled(true);
 
                 pri.lblRolActual.setText("Administrador");

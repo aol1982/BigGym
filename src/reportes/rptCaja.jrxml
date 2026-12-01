@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- BigGym - Movimientos de Caja. Diseño negro y dorado. Editable en Jaspersoft Studio. -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="rptCaja" language="java" pageWidth="792" pageHeight="612" orientation="Landscape" whenNoDataType="AllSectionsNoDetail" columnWidth="792" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" uuid="5427bd2b-5427-4542-a542-5427af1f5427">
+  <property name="net.sf.jasperreports.awt.ignore.missing.font" value="true"/>
+  <import value="java.math.BigDecimal"/>
+  
+  <style name="Fila" mode="Opaque" backcolor="#0C0C0E">
+    <conditionalStyle>
+      <conditionExpression><![CDATA[$V{REPORT_COUNT} % 2 == 0]]></conditionExpression>
+      <style mode="Opaque" backcolor="#1A1A20"/>
+    </conditionalStyle>
+  </style>
+  <style name="Monto" forecolor="#78C896">
+    <conditionalStyle><conditionExpression><![CDATA["Egreso".equals($F{Tipo})]]></conditionExpression><style forecolor="#E06C6C" isBold="true"/></conditionalStyle>
+  </style>
+  <parameter name="LOGO" class="java.net.URL"/>
+  <parameter name="SUBTITULO" class="java.lang.String"/>
+  <parameter name="FECHA_INICIO" class="java.sql.Timestamp"/>
+  <parameter name="FECHA_FIN" class="java.sql.Timestamp"/>
+  <queryString language="SQL"><![CDATA[SELECT m.Movimiento_id, m.FechaHora, m.Caja_id, m.Tipo, m.Descripcion, u.Usuario, m.Monto
+FROM dbo.MovimientosCaja m
+INNER JOIN dbo.Usuarios u ON u.Usuario_id = m.Usuario_id
+WHERE m.FechaHora >= $P{FECHA_INICIO} AND m.FechaHora < $P{FECHA_FIN}
+ORDER BY m.FechaHora, m.Movimiento_id]]></queryString>
+  <field name="Movimiento_id" class="java.lang.Integer"/>
+  <field name="FechaHora" class="java.sql.Timestamp"/>
+  <field name="Caja_id" class="java.lang.Integer"/>
+  <field name="Tipo" class="java.lang.String"/>
+  <field name="Descripcion" class="java.lang.String"/>
+  <field name="Usuario" class="java.lang.String"/>
+  <field name="Monto" class="java.math.BigDecimal"/>
+  <variable name="INGRESOS" class="java.math.BigDecimal" calculation="Sum"><variableExpression><![CDATA["Egreso".equals($F{Tipo}) ? BigDecimal.ZERO : $F{Monto}]]></variableExpression><initialValueExpression><![CDATA[BigDecimal.ZERO]]></initialValueExpression></variable>
+  <variable name="EGRESOS" class="java.math.BigDecimal" calculation="Sum"><variableExpression><![CDATA["Egreso".equals($F{Tipo}) ? $F{Monto} : BigDecimal.ZERO]]></variableExpression><initialValueExpression><![CDATA[BigDecimal.ZERO]]></initialValueExpression></variable>
+  <background>
+    <band height="612">
+      <rectangle radius="0"><reportElement mode="Opaque" backcolor="#0C0C0E" x="0" y="0" width="792" height="612"/><graphicElement><pen lineWidth="0.0"/></graphicElement></rectangle>
+      <rectangle radius="0"><reportElement mode="Opaque" backcolor="#E4B354" x="0" y="0" width="792" height="5"/><graphicElement><pen lineWidth="0.0"/></graphicElement></rectangle>
+      <rectangle radius="0"><reportElement mode="Opaque" backcolor="#E4B354" x="0" y="607" width="792" height="5"/><graphicElement><pen lineWidth="0.0"/></graphicElement></rectangle>
+    </band>
+  </background>
+  <title>
+    <band height="92">
+      <image scaleImage="RetainShape" hAlign="Center" vAlign="Middle" onErrorType="Blank">
+        <reportElement x="20" y="16" width="64" height="64"/>
+        <imageExpression><![CDATA[$P{LOGO}]]></imageExpression>
+      </image>
+      <staticText><reportElement x="92" y="14" width="260" height="38" forecolor="#E4B354"/><box leftPadding="4" rightPadding="4"/><textElement textAlignment="Left" verticalAlignment="Middle"><font fontName="SansSerif" size="24" isBold="true" isItalic="false"/></textElement><text><![CDATA[BIGGYM]]></text></staticText>
+      <staticText><reportElement x="92" y="52" width="260" height="16" forecolor="#9A9AA2"/><box leftPadding="4" rightPadding="4"/><textElement textAlignment="Left" verticalAlignment="Middle"><font fontName="SansSerif" size="9" isBold="false" isItalic="false"/></textElement><text><![CDATA[Sistema de gestión de gimnasio]]></text></staticText>
+      <staticText><reportElement x="360" y="18" width="412" height="26" forecolor="#F2F2F2"/><box leftPadding="4" rightPadding="4"/><textElement textAlignment="Right" verticalAlignment="Middle"><font fontName="SansSerif" size="18" isBold="true" isItalic="false"/></textElement><text><![CDATA[Movimientos de Caja]]></text></staticText>
+      <textField isBlankWhenNull="true"><reportElement x="360" y="44" width="412" height="16" forecolor="#E4B354"/><box leftPadding="4" rightPadding="4"/><textElement textAlignment="Right" verticalAlignment="Middle"><font fontName="SansSerif" size="10" isBold="false" isItalic="false"/></textElement><textFieldExpression><![CDATA[$P{SUBTITULO}]]></textFieldExpression></textField>
+      <textField isBlankWhenNull="true"><reportElement x="360" y="60" width="412" height="14" forecolor="#9A9AA2"/><box leftPadding="4" rightPadding="4"/><textElement textAlignment="Right" verticalAlignment="Middle"><font fontName="SansSerif" size="8" isBold="false" isItalic="false"/></textElement><textFieldExpression><![CDATA["Generado el " + new java.text.SimpleDateFormat("dd/MM/yyyy hh:mm a").format(new java.util.Date())]]></textFieldExpression></textField>
+      <line><reportElement x="20" y="84" width="752" height="1" forecolor="#E4B354"/><graphicElement><pen lineWidth="1.5" lineColor="#E4B354"/></graphicElement></line>
+    </band>
+  </title>
+  <columnHeader>
+    <band height="30">
+      <rectangle radius="3"><reportElement mode="Opaque" backcolor="#E4B354" x="20" y="4" width="752" height="22"/><graphicElement><pen lineWidth="0.0"/></graphicElement></rectangle>
+      <staticText><reportElement x="20" y="4" width="45" height="22" forecolor="#0C0C0E"/><box leftPadding="4" rightPadding="4"/><textElement textAlignment="Center" verticalAlignment="Middle"><font fontName="SansSerif" size="8" isBold="true" isItalic="false"/></textElement><text><![CDATA[N°]]></text></staticText><staticText><reportElement x="65" y="4" width="105" height="22" forecolor="#0C0C0E"/><box leftPadding="4" rightPadding="4"/><textElement textAlignment="Left" verticalAlignment="Middle"><font fontName="SansSerif" size="8" isBold="true" isItalic="false"/></textElement><text><![CDATA[FECHA]]></text></staticText><staticText><reportElement x="170" y="4" width="50" height="22" forecolor="#0C0C0E"/><box leftPadding="4" rightPadding="4"/><textElement textAlignment="Center" verticalAlignment="Middle"><font fontName="SansSerif" size="8" isBold="true" isItalic="false"/></textElement><text><![CDATA[CAJA]]></text></staticText><staticText><reportElement x="220" y="4" width="85" height="22" forecolor="#0C0C0E"/><box leftPadding="4" rightPadding="4"/><textElement textAlignment="Left" verticalAlignment="Middle"><font fontName="SansSerif" size="8" isBold="true" isItalic="false"/></textElement><text><![CDATA[TIPO]]></text></staticText><staticText><reportElement x="305" y="4" width="272" height="22" forecolor="#0C0C0E"/><box leftPadding="4" rightPadding="4"/><textElement textAlignment="Left" verticalAlignment="Middle"><font fontName="SansSerif" size="8" isBold="true" isItalic="false"/></textElement><text><![CDATA[DESCRIPCIÓN]]></text></staticText><staticText><reportElement x="577" y="4" width="110" height="22" forecolor="#0C0C0E"/><box leftPadding="4" rightPadding="4"/><textElement textAlignment="Left" verticalAlignment="Middle"><font fontName="SansSerif" size="8" isBold="true" isItalic="false"/></textElement><text><![CDATA[USUARIO]]></text></staticText><staticText><reportElement x="687" y="4" width="85" height="22" forecolor="#0C0C0E"/><box leftPadding="4" rightPadding="4"/><textElement textAlignment="Right" verticalAlignment="Middle"><font fontName="SansSerif" size="8" isBold="true" isItalic="false"/></textElement><text><![CDATA[MONTO]]></text></staticText>
+    </band>
+  </columnHeader>
+  <detail>
+    <band height="20">
+      <rectangle radius="0"><reportElement style="Fila" x="20" y="0" width="752" height="20"/><graphicElement><pen lineWidth="0.0"/></graphicElement></rectangle>
+      <textField isBlankWhenNull="true"><reportElement x="20" y="0" width="45" height="20" forecolor="#E4B354"/><box leftPadding="4" rightPadding="4"/><textElement textAlignment="Center" verticalAlignment="Middle"><font fontName="SansSerif" size="9" isBold="true" isItalic="false"/></textElement><textFieldExpression><![CDATA[$F{Movimiento_id}]]></textFieldExpression></textField><textField pattern="dd/MM/yyyy hh:mm a" isBlankWhenNull="true"><reportElement x="65" y="0" width="105" height="20" forecolor="#F2F2F2"/><box leftPadding="4" rightPadding="4"/><textElement textAlignment="Left" verticalAlignment="Middle"><font fontName="SansSerif" size="9" isBold="false" isItalic="false"/></textElement><textFieldExpression><![CDATA[$F{FechaHora}]]></textFieldExpression></textField><textField isBlankWhenNull="true"><reportElement x="170" y="0" width="50" height="20" forecolor="#F2F2F2"/><box leftPadding="4" rightPadding="4"/><textElement textAlignment="Center" verticalAlignment="Middle"><font fontName="SansSerif" size="9" isBold="false" isItalic="false"/></textElement><textFieldExpression><![CDATA[$F{Caja_id}]]></textFieldExpression></textField><textField isBlankWhenNull="true"><reportElement x="220" y="0" width="85" height="20" forecolor="#F2F2F2"/><box leftPadding="4" rightPadding="4"/><textElement textAlignment="Left" verticalAlignment="Middle"><font fontName="SansSerif" size="9" isBold="false" isItalic="false"/></textElement><textFieldExpression><![CDATA[$F{Tipo}]]></textFieldExpression></textField><textField isBlankWhenNull="true"><reportElement x="305" y="0" width="272" height="20" forecolor="#F2F2F2"/><box leftPadding="4" rightPadding="4"/><textElement textAlignment="Left" verticalAlignment="Middle"><font fontName="SansSerif" size="9" isBold="false" isItalic="false"/></textElement><textFieldExpression><![CDATA[$F{Descripcion}]]></textFieldExpression></textField><textField isBlankWhenNull="true"><reportElement x="577" y="0" width="110" height="20" forecolor="#F2F2F2"/><box leftPadding="4" rightPadding="4"/><textElement textAlignment="Left" verticalAlignment="Middle"><font fontName="SansSerif" size="9" isBold="false" isItalic="false"/></textElement><textFieldExpression><![CDATA[$F{Usuario}]]></textFieldExpression></textField><textField pattern="#,##0.00" isBlankWhenNull="true"><reportElement style="Monto" x="687" y="0" width="85" height="20"/><box leftPadding="4" rightPadding="4"/><textElement textAlignment="Right" verticalAlignment="Middle"><font fontName="SansSerif" size="9" isBold="false" isItalic="false"/></textElement><textFieldExpression><![CDATA["Egreso".equals($F{Tipo}) ? $F{Monto}.negate() : $F{Monto}]]></textFieldExpression></textField>
+      <line><reportElement x="20" y="19" width="752" height="1" forecolor="#2A2A31"/><graphicElement><pen lineWidth="0.5" lineColor="#2A2A31"/></graphicElement></line>
+    </band>
+  </detail>
+  <pageFooter>
+    <band height="32">
+      <line><reportElement x="20" y="6" width="752" height="1" forecolor="#2A2A31"/><graphicElement><pen lineWidth="0.5" lineColor="#2A2A31"/></graphicElement></line>
+      <staticText><reportElement x="20" y="10" width="400" height="16" forecolor="#9A9AA2"/><box leftPadding="4" rightPadding="4"/><textElement textAlignment="Left" verticalAlignment="Middle"><font fontName="SansSerif" size="8" isBold="false" isItalic="false"/></textElement><text><![CDATA[BigGym · Reporte generado automáticamente por el sistema]]></text></staticText>
+      <textField isBlankWhenNull="true"><reportElement x="632" y="10" width="100" height="16" forecolor="#9A9AA2"/><box leftPadding="0" rightPadding="0"/><textElement textAlignment="Right" verticalAlignment="Middle"><font fontName="SansSerif" size="8" isBold="false" isItalic="false"/></textElement><textFieldExpression><![CDATA["Página " + $V{PAGE_NUMBER} + " de"]]></textFieldExpression></textField>
+      <textField isBlankWhenNull="true" evaluationTime="Report"><reportElement x="732" y="10" width="40" height="16" forecolor="#E4B354"/><box leftPadding="0" rightPadding="0"/><textElement textAlignment="Left" verticalAlignment="Middle"><font fontName="SansSerif" size="8" isBold="true" isItalic="false"/></textElement><textFieldExpression><![CDATA[" " + $V{PAGE_NUMBER}]]></textFieldExpression></textField>
+    </band>
+  </pageFooter>
+  <summary>
+    <band height="84">
+      <line><reportElement x="20" y="8" width="752" height="1" forecolor="#E4B354"/><graphicElement><pen lineWidth="1.5" lineColor="#E4B354"/></graphicElement></line><rectangle radius="6"><reportElement mode="Opaque" backcolor="#131317" x="20" y="20" width="243" height="54"/><graphicElement><pen lineWidth="0.0"/></graphicElement></rectangle><rectangle radius="0"><reportElement mode="Opaque" backcolor="#78C896" x="20" y="20" width="4" height="54"/><graphicElement><pen lineWidth="0.0"/></graphicElement></rectangle><staticText><reportElement x="30" y="26" width="223" height="16" forecolor="#9A9AA2"/><box leftPadding="4" rightPadding="4"/><textElement textAlignment="Left" verticalAlignment="Middle"><font fontName="SansSerif" size="8" isBold="true" isItalic="false"/></textElement><text><![CDATA[INGRESOS]]></text></staticText><textField pattern="'L. '#,##0.00" isBlankWhenNull="true"><reportElement x="30" y="44" width="223" height="24" forecolor="#78C896"/><box leftPadding="4" rightPadding="4"/><textElement textAlignment="Left" verticalAlignment="Middle"><font fontName="SansSerif" size="15" isBold="true" isItalic="false"/></textElement><textFieldExpression><![CDATA[$V{INGRESOS}]]></textFieldExpression></textField><rectangle radius="6"><reportElement mode="Opaque" backcolor="#131317" x="275" y="20" width="243" height="54"/><graphicElement><pen lineWidth="0.0"/></graphicElement></rectangle><rectangle radius="0"><reportElement mode="Opaque" backcolor="#E06C6C" x="275" y="20" width="4" height="54"/><graphicElement><pen lineWidth="0.0"/></graphicElement></rectangle><staticText><reportElement x="285" y="26" width="223" height="16" forecolor="#9A9AA2"/><box leftPadding="4" rightPadding="4"/><textElement textAlignment="Left" verticalAlignment="Middle"><font fontName="SansSerif" size="8" isBold="true" isItalic="false"/></textElement><text><![CDATA[EGRESOS]]></text></staticText><textField pattern="'L. '#,##0.00" isBlankWhenNull="true"><reportElement x="285" y="44" width="223" height="24" forecolor="#E06C6C"/><box leftPadding="4" rightPadding="4"/><textElement textAlignment="Left" verticalAlignment="Middle"><font fontName="SansSerif" size="15" isBold="true" isItalic="false"/></textElement><textFieldExpression><![CDATA[$V{EGRESOS}]]></textFieldExpression></textField><rectangle radius="6"><reportElement mode="Opaque" backcolor="#131317" x="529" y="20" width="243" height="54"/><graphicElement><pen lineWidth="0.0"/></graphicElement></rectangle><rectangle radius="0"><reportElement mode="Opaque" backcolor="#E4B354" x="529" y="20" width="4" height="54"/><graphicElement><pen lineWidth="0.0"/></graphicElement></rectangle><staticText><reportElement x="539" y="26" width="223" height="16" forecolor="#9A9AA2"/><box leftPadding="4" rightPadding="4"/><textElement textAlignment="Left" verticalAlignment="Middle"><font fontName="SansSerif" size="8" isBold="true" isItalic="false"/></textElement><text><![CDATA[BALANCE]]></text></staticText><textField pattern="'L. '#,##0.00" isBlankWhenNull="true"><reportElement x="539" y="44" width="223" height="24" forecolor="#E4B354"/><box leftPadding="4" rightPadding="4"/><textElement textAlignment="Left" verticalAlignment="Middle"><font fontName="SansSerif" size="15" isBold="true" isItalic="false"/></textElement><textFieldExpression><![CDATA[$V{INGRESOS}.subtract($V{EGRESOS})]]></textFieldExpression></textField>
+    </band>
+  </summary>
+  <noData>
+    <band height="40">
+      <staticText><reportElement x="20" y="10" width="752" height="20" forecolor="#9A9AA2"/><box leftPadding="4" rightPadding="4"/><textElement textAlignment="Center" verticalAlignment="Middle"><font fontName="SansSerif" size="11" isBold="false" isItalic="false"/></textElement><text><![CDATA[No hay datos para mostrar]]></text></staticText>
+    </band>
+  </noData>
+</jasperReport>

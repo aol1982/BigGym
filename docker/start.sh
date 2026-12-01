@@ -14,6 +14,6 @@ websockify --web=/usr/share/novnc/ 8881 localhost:5900 &
 
 # Si la app se cierra (o se reinicia al quedar sin usuarios), vuelve a abrirse en el login.
 while true; do
-  java -cp "/app/out:/app/lib/*" biggym.BigGym || true
+  java -cp "/app/out:/app/lib/*:/app/lib/jasperreports/*" biggym.BigGym || true
   sleep 1
 done

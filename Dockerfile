@@ -14,8 +14,8 @@ RUN mkdir -p /tmp/selawik && unzip -q /tmp/selawik.zip -d /tmp/selawik \
  && python3 /tmp/renombrar-fuentes.py /tmp/selawik /fonts
 
 RUN find src -name "*.java" > sources.txt \
- && javac --release 17 -encoding UTF-8 -cp "lib/*" -d out @sources.txt \
- && cp -r src/imgs out/
+ && javac --release 17 -encoding UTF-8 -cp "lib/*:lib/jasperreports/*" -d out @sources.txt \
+ && cp -r src/imgs src/reportes out/
 
 # ---------- Etapa 2: ejecución (Swing visible por navegador vía noVNC) ----------
 FROM eclipse-temurin:17-jre-jammy

@@ -6,6 +6,7 @@ import Vistas.EntrenadoresPanel;
 import Vistas.InventarioPanel;
 import Vistas.MembresiasPanel;
 import Vistas.Principal;
+import Vistas.ReportesPanel;
 import Vistas.RutinasPanel;
 import Vistas.UsuariosPanel;
 import Vistas.VentasPanel;
@@ -23,6 +24,7 @@ public class ControladorPrincipal implements ActionListener {
     private final InventarioPanel formInventario;
     private final VentasPanel formVentas;
     private final CajaPanel formCaja;
+    private final ReportesPanel formReportes;
     private final UsuariosPanel formUsuarios;
     private final Runnable recargarClientes;
     private final Runnable recargarMembresias;
@@ -36,6 +38,7 @@ public class ControladorPrincipal implements ActionListener {
             InventarioPanel formInventario,
             VentasPanel formVentas,
             CajaPanel formCaja,
+            ReportesPanel formReportes,
             UsuariosPanel formUsuarios,
             Runnable recargarClientes,
             Runnable recargarMembresias) {
@@ -48,6 +51,7 @@ public class ControladorPrincipal implements ActionListener {
         this.formInventario = formInventario;
         this.formVentas = formVentas;
         this.formCaja = formCaja;
+        this.formReportes = formReportes;
         this.formUsuarios = formUsuarios;
         this.recargarClientes = recargarClientes;
         this.recargarMembresias = recargarMembresias;
@@ -206,6 +210,17 @@ public class ControladorPrincipal implements ActionListener {
     private void mostrarReportes() {
 
         formPrincipal.panelContenedor.removeAll();
+
+        formReportes.setBounds(
+                0,
+                0,
+                formPrincipal.panelContenedor.getWidth(),
+                formPrincipal.panelContenedor.getHeight()
+        );
+
+        formPrincipal.panelContenedor.add(formReportes);
+
+        formReportes.setVisible(true);
 
         formPrincipal.panelContenedor.revalidate();
         formPrincipal.panelContenedor.repaint();
