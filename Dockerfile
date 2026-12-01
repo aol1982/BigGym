@@ -1,23 +1,28 @@
-FROM eclipse-temurin:17-jdk-jammy
+# ---------- Etapa 1: compilación ----------
+FROM eclipse-temurin:17-jdk-jammy AS build
+WORKDIR /src
+COPY src ./src
+COPY lib ./lib
+RUN find src -name "*.java" > sources.txt \
+ && javac --release 17 -encoding UTF-8 -cp "lib/*" -d out @sources.txt \
+ && cp -r src/imgs out/
 
-# Instalar entorno gráfico ligero, VNC y noVNC para ver la app Swing en el navegador
-RUN apt-get update && apt-get install -y \
-    xvfb x11vnc fluxbox novnc websockify \
-    && rm -rf /var/lib/apt/lists/*
-
-# Redireccionar la raíz / directamente a vnc.html con autoconexión
-RUN printf '<meta http-equiv="refresh" content="0; url=vnc.html?autoconnect=true&resize=scale">' > /usr/share/novnc/index.html
+# ---------- Etapa 2: ejecución (Swing visible por navegador vía noVNC) ----------
+FROM eclipse-temurin:17-jre-jammy
+ENV DEBIAN_FRONTEND=noninteractive \
+    DISPLAY=:99 \
+    SCREEN_RESOLUTION=1366x768x24 \
+    TZ=America/Tegucigalpa
+RUN apt-get update && apt-get install -y --no-install-recommends \
+      xvfb x11vnc fluxbox novnc websockify fontconfig fonts-dejavu-core tzdata \
+ && rm -rf /var/lib/apt/lists/* \
+ && printf '<meta http-equiv="refresh" content="0; url=vnc.html?autoconnect=true&resize=scale&reconnect=true">' > /usr/share/novnc/index.html
 
 WORKDIR /app
-COPY . /app
-
-# Compilar el proyecto incluyendo librerías .jar
-RUN mkdir -p out && \
-    find src -name "*.java" > sources.txt && \
-    javac -cp ".:lib/*" -d out @sources.txt && \
-    cp -r src/imgs out/ 2>/dev/null || true
+COPY --from=build /src/out ./out
+COPY lib ./lib
+COPY docker/start.sh /usr/local/bin/start.sh
+RUN chmod +x /usr/local/bin/start.sh
 
 EXPOSE 8881
-
-# Arrancar pantalla virtual, servidor VNC, cliente web noVNC en puerto 8881 y la app Java
-CMD ["sh", "-c", "Xvfb :99 -screen 0 1280x800x24 & sleep 2 && fluxbox -display :99 & sleep 1 && x11vnc -display :99 -nopw -forever -shared & websockify --web=/usr/share/novnc/ 8881 localhost:5900 & DISPLAY=:99 java -cp 'out:lib/*' biggym.BigGym"]
+CMD ["/usr/local/bin/start.sh"]

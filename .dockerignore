@@ -1,0 +1,13 @@
+.git
+.github
+.idea
+.vscode
+nbproject
+build
+out
+test
+*.bak
+*.zip
+*.iml
+.DS_Store
+.env
