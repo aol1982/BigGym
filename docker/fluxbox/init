@@ -1,0 +1,7 @@
+session.screen0.toolbar.visible: false
+session.screen0.slit.autoHide: true
+session.screen0.workspaces: 1
+session.screen0.rootCommand: fbsetroot -solid #111111
+session.menuFile: /root/.fluxbox/menu
+session.appsFile: /root/.fluxbox/apps
+session.styleFile: /usr/share/fluxbox/styles/Emerge

@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BigGym</title>
+<link rel="icon" href="data:,">
+<style>
+  html, body { margin: 0; height: 100%; background: #111; overflow: hidden; }
+  #pantalla { position: fixed; inset: 0; }
+  #estado { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
+            color: #ddd; font: 18px system-ui, sans-serif; background: #111; z-index: 2; }
+  #estado.oculto { display: none; }
+</style>
+</head>
+<body>
+<div id="estado">Cargando BigGym…</div>
+<div id="pantalla"></div>
+<script type="module">
+  import RFB from './core/rfb.js';
+  const estado = document.getElementById('estado');
+  const url = (location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/websockify';
+  function conectar() {
+    const pantalla = document.getElementById('pantalla');
+    pantalla.innerHTML = '';
+    const rfb = new RFB(pantalla, url);
+    rfb.scaleViewport = true;
+    rfb.resizeSession = false;
+    rfb.addEventListener('connect', () => { estado.classList.add('oculto'); rfb.focus(); });
+    rfb.addEventListener('disconnect', () => {
+      estado.textContent = 'Reconectando…';
+      estado.classList.remove('oculto');
+      setTimeout(conectar, 1500);
+    });
+  }
+  conectar();
+</script>
+</body>
+</html>
